@@ -1,0 +1,50 @@
+/* Filmhjulet: hjulets scene. Farver kommer fra tema.css. */
+.hjul-scene {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  margin-inline: auto;
+  isolation: isolate;
+}
+
+/* Glød omkring hjulet: ånder roligt */
+.hjul-scene::before {
+  content: "";
+  position: absolute;
+  inset: -9%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    color-mix(in srgb, var(--farve-guld-lys) 38%, transparent) 0%,
+    color-mix(in srgb, var(--farve-guld) 24%, transparent) 42%,
+    color-mix(in srgb, var(--farve-roed) 14%, transparent) 62%,
+    transparent 72%);
+  filter: blur(14px);
+  opacity: 0.8;
+  pointer-events: none;
+  animation: hjul-gloed 4.5s ease-in-out infinite;
+}
+
+#hjul {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: var(--farve-floejl);
+  box-shadow: var(--skygge-guld), var(--skygge-panel);
+  touch-action: manipulation;
+}
+
+@keyframes hjul-gloed {
+  0%, 100% { opacity: 0.55; transform: scale(0.98); }
+  50% { opacity: 0.95; transform: scale(1.03); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hjul-scene::before {
+    animation: none;
+    opacity: 0.75;
+  }
+}

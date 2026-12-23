@@ -1,0 +1,44 @@
+/* Filmhjulet: fælles tema. Brug variablerne; skriv ikke egne farvekoder i hjul.css og app.css. */
+:root {
+  /* Farver */
+  --farve-baggrund: #120609;        /* næsten sort, rødligt */
+  --farve-floejl: #4a0d18;          /* mørkerødt fløjl */
+  --farve-floejl-lys: #7a1626;
+  --farve-roed: #b3122b;            /* røde felter */
+  --farve-roed-lys: #e02644;
+  --farve-sort: #16110f;            /* sorte felter */
+  --farve-groen: #0d5c3a;           /* spillebordets grønne filt */
+  --farve-guld: #d4a437;
+  --farve-guld-lys: #f6dc8a;
+  --farve-guld-moerk: #8a6516;
+  --farve-creme: #f7ecd5;           /* tekst på mørk baggrund */
+  --farve-daempet: #b9a58c;         /* sekundær tekst */
+  --farve-paere-taendt: #fff3b0;
+  --farve-paere-slukket: #6b5320;
+  --farve-fejl: #ff8f8f;
+  --farve-panel: rgba(20, 8, 10, 0.78);
+  --farve-kant: rgba(212, 164, 55, 0.45);
+
+  /* Skrift: kun systemskrifter */
+  --skrift-overskrift: "Playfair Display", "Bodoni MT", Didot, Georgia, "Times New Roman", serif;
+  --skrift-tekst: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Liberation Sans", Arial, sans-serif;
+
+  /* Mål */
+  --afstand-1: 0.5rem;
+  --afstand-2: 1rem;
+  --afstand-3: 1.5rem;
+  --afstand-4: 2.5rem;
+  --radius: 14px;
+  --radius-lille: 8px;
+
+  /* Skygger og lys */
+  --skygge-panel: 0 18px 50px rgba(0, 0, 0, 0.55);
+  --skygge-guld: 0 0 18px rgba(246, 220, 138, 0.55), 0 0 60px rgba(212, 164, 55, 0.25);
+  --forloeb-guld: linear-gradient(180deg, #f6dc8a 0%, #d4a437 45%, #8a6516 100%);
+  --forloeb-baggrund: radial-gradient(ellipse at 50% 0%, #7a1626 0%, #4a0d18 35%, #120609 85%);
+
+  /* Bevægelse */
+  --tid-hurtig: 150ms;
+  --tid-normal: 350ms;
+  --kurve-blod: cubic-bezier(0.22, 1, 0.36, 1);
+}

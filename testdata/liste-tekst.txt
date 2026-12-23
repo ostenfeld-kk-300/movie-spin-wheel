@@ -1,0 +1,32 @@
+# Testliste: alle 28 film fra film.json, én film der ikke findes, og én dublet.
+En verden udenfor (1994)
+tt0068646
+https://www.imdb.com/title/tt0468569/
+The Matrix (1999)
+Forrest Gump
+Inception (2010)
+tt0245429
+Pulp Fiction (1994)
+Interstellar [2014]
+tt0120737
+Tilbage til fremtiden (1985)
+Ondskabens hotel
+Alien (1979)
+Toy Story (1995)
+Livet er smukt (1997)
+tt0103064
+Psycho (1960)
+Fargo (1996)
+tt0211915
+Jagten (2012)
+Druk (2020)
+Festen (1998)
+De grønne slagtere (2003)
+Adams æbler (2005)
+Die Hard (1988)
+Jurassic Park (1993)
+tt0060196
+Syng i sol og regn (1952)
+
+Filmen der ikke findes (2099)
+tt0068646

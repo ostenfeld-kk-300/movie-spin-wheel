@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Filmhjulet: hvad skal vi se i aften?</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B0%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/tema.css">
+  <link rel="stylesheet" href="css/hjul.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a class="spring-til" href="#spin-knap">Hop til hjulet</a>
+
+  <header class="top">
+    <h1 class="logo">Filmhjulet</h1>
+    <p class="undertitel">Lad hjulet vælge aftenens film</p>
+    <button type="button" id="lyd-knap" class="lille-knap" aria-pressed="true">Lyd: til</button>
+  </header>
+
+  <p id="besked" role="status" aria-live="polite" class="besked" hidden></p>
+
+  <main class="layout">
+    <div class="betjening">
+
+      <section class="panel" id="liste-panel" aria-labelledby="liste-overskrift">
+        <h2 id="liste-overskrift">1. Din filmliste</h2>
+        <div id="tom-tilstand" class="tom">
+          <p><strong>Velkommen!</strong> Første skridt er at give hjulet en liste at vælge imellem. Træk en fil herhen, eller vælg den nedenfor.</p>
+        </div>
+        <div id="liste-info" class="liste-info" hidden>
+          <p><strong id="liste-navn"></strong> <span id="liste-antal"></span></p>
+          <p id="liste-detaljer" class="daempet"></p>
+        </div>
+        <div class="dropzone" id="dropzone">
+          <label for="fil-input" class="knap knap-guld">Vælg fil</label>
+          <input type="file" id="fil-input" class="skjult-input" accept=".csv,.txt,.json,text/*,application/json">
+          <span class="daempet">eller træk den hertil</span>
+        </div>
+        <div class="link-raekke">
+          <label for="link-input" class="skjult-label">Link til en liste</label>
+          <input type="url" id="link-input" placeholder="Eller indsæt et direkte link til en listefil" autocomplete="off">
+          <button type="button" id="link-knap" class="knap">Hent</button>
+        </div>
+        <details class="hjaelp">
+          <summary>Hvilke filer virker?</summary>
+          <ul>
+            <li>En IMDb-eksport som CSV.</li>
+            <li>En tekstfil med én filmtitel pr. linje.</li>
+            <li>En liste med IMDb-id'er (fx tt0111161).</li>
+          </ul>
+          <p>En IMDb-liste kan ikke hentes automatisk: Åbn listen på IMDb, vælg Export, og upload CSV-filen her.</p>
+          <p>Et link skal pege direkte på en fil (CSV eller tekst), fx en rå fil på GitHub eller et Google-regneark.</p>
+        </details>
+        <button type="button" id="fjern-liste" class="lille-knap" hidden>Fjern listen</button>
+        <p id="fremdrift" class="fremdrift" role="status" hidden></p>
+      </section>
+
+      <section class="panel" id="noegle-panel" aria-labelledby="noegle-overskrift" hidden>
+        <h2 id="noegle-overskrift">Plakater og handling</h2>
+        <p class="daempet" id="noegle-tekst">Plakater og handling kræver en gratis nøgle fra TMDB. Uden den kan hjulet stadig bruges med titlerne fra din liste. Nøglen gemmes kun på din egen computer, aldrig i browseren.</p>
+        <div class="link-raekke">
+          <label for="noegle-input" class="skjult-label">TMDB-nøgle</label>
+          <input type="password" id="noegle-input" placeholder="TMDB-nøgle" autocomplete="off">
+          <button type="button" id="noegle-gem" class="knap">Gem</button>
+        </div>
+      </section>
+
+      <section class="panel" id="genre-panel" aria-labelledby="genre-overskrift">
+        <h2 id="genre-overskrift">2. Hvad er du til i dag?</h2>
+        <p id="genre-tom" class="daempet">Genrerne dukker op, når du har indlæst en liste.</p>
+        <div id="genre-liste" class="genre-liste" role="group" aria-labelledby="genre-overskrift"></div>
+        <div class="genre-styring">
+          <button type="button" id="genre-tilstand" class="lille-knap" data-tilstand="mindst-en">Mindst én af de valgte</button>
+          <button type="button" id="ryd-genrer" class="lille-knap">Ryd valg</button>
+        </div>
+        <p class="pulje"><strong id="pulje-antal">0 film på hjulet</strong></p>
+        <p class="udelukket-raekke" id="udelukket-raekke" hidden>
+          <span id="udelukket-antal"></span>
+          <button type="button" id="nulstil-udelukkede" class="lille-knap">Sæt dem tilbage</button>
+        </p>
+      </section>
+    </div>
+
+    <div class="scene-kolonne">
+      <div class="scene-ramme">
+        <div class="hjul-scene" id="hjul-scene">
+          <canvas id="hjul" aria-label="Filmhjul"></canvas>
+        </div>
+      </div>
+      <button type="button" id="spin-knap" class="spin-knap">Drej hjulet!</button>
+      <p id="spin-hjaelp" class="daempet center" role="status"></p>
+
+      <section id="historik-panel" class="historik" aria-labelledby="historik-overskrift" hidden>
+        <h2 id="historik-overskrift">Tidligere vindere i aften</h2>
+        <ul id="historik" class="historik-liste"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="om">
+    <h2>Om</h2>
+    <p>Filmhjulet er et privat hobbyprojekt. Din liste og dine valg bliver på din egen computer.</p>
+    <p class="tmdb">
+      <!-- TMDB-logo: adressen efterprøves af hovedagenten -->
+      <img id="tmdb-logo" alt="TMDB" src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg">
+      <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+    </p>
+  </footer>
+
+  <div id="vinder" class="vinder" role="dialog" aria-modal="true" aria-labelledby="vinder-titel" hidden>
+    <div class="vinder-kort">
+      <div class="vinder-plakat-ramme" id="vinder-plakat-ramme">
+        <img id="vinder-plakat" alt="" hidden>
+        <div id="vinder-pladsholder" class="plakat-pladsholder" hidden></div>
+      </div>
+      <div class="vinder-tekst">
+        <p class="vinder-overskrift">Aftenens film er</p>
+        <h2 id="vinder-titel"></h2>
+        <p id="vinder-original" class="daempet" hidden></p>
+        <p class="meta">
+          <span id="vinder-aar" hidden></span>
+          <span id="vinder-tid" hidden></span>
+          <span id="vinder-karakter" class="karakter" hidden></span>
+        </p>
+        <ul id="vinder-genrer" class="vinder-genrer"></ul>
+        <p id="vinder-handling" class="handling" hidden></p>
+        <a id="vinder-imdb" class="knap" target="_blank" rel="noopener noreferrer" hidden>Se på IMDb</a>
+        <div class="vinder-knapper">
+          <button type="button" id="spin-igen" class="knap knap-guld">Spin igen</button>
+          <button type="button" id="fjern-vinder" class="knap">Fjern fra hjulet</button>
+          <button type="button" id="luk-vinder" class="knap">Luk</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

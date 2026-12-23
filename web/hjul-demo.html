@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Filmhjulet: hjul-demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/tema.css">
+  <link rel="stylesheet" href="css/hjul.css">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--farve-baggrund) var(--forloeb-baggrund) no-repeat fixed;
+      color: var(--farve-creme);
+      font-family: var(--skrift-tekst);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--afstand-1);
+      padding: var(--afstand-1) var(--afstand-2) var(--afstand-2);
+      box-sizing: border-box;
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--skrift-overskrift);
+      font-size: 1.4rem;
+      color: var(--farve-guld-lys);
+    }
+    #ramme { width: min(100%, calc(100vh - 150px), 800px); }
+    .knapper { display: flex; flex-wrap: wrap; gap: var(--afstand-1); justify-content: center; }
+    button, select {
+      font: inherit;
+      color: var(--farve-creme);
+      background: var(--farve-floejl);
+      border: 1px solid var(--farve-kant);
+      border-radius: var(--radius-lille);
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+    }
+    button.hoved {
+      background: var(--forloeb-guld);
+      color: var(--farve-sort);
+      font-weight: 700;
+    }
+    button:disabled { opacity: 0.5; cursor: default; }
+    #status { margin: 0; min-height: 1.4em; color: var(--farve-daempet); }
+  </style>
+</head>
+<body>
+  <h1>Filmhjulet: hjul-demo</h1>
+  <div id="ramme">
+    <div class="hjul-scene" id="hjul-scene">
+      <canvas id="hjul" aria-label="Filmhjul"></canvas>
+    </div>
+  </div>
+  <div class="knapper">
+    <button id="spin-knap" class="hoved" type="button">Drej hjulet</button>
+    <button id="lyd-knap" type="button" aria-pressed="true">Lyd: til</button>
+    <button id="konfetti-knap" type="button">Konfetti</button>
+    <button id="glimt-knap" type="button">Guldglimt</button>
+    <label>Felter
+      <select id="antal-valg">
+        <option>0</option><option>1</option><option>2</option><option>3</option>
+        <option selected>16</option><option>24</option>
+      </select>
+    </label>
+  </div>
+  <p id="status" role="status"></p>
+
+  <script type="module">
+    import { Hjul } from './js/hjul.js';
+    import { Lyd } from './js/lyd.js';
+    import { konfetti, glimt } from './js/effekter.js';
+
+    const TITLER = [
+      'Den tredje mand', 'Casablanca', 'Pelle Erobreren', 'Festen', 'Jagten',
+      'Nattevagten', 'Babettes gæstebud', 'Ordet', 'Flammen & Citronen', 'Skammerens datter',
+      'Olsen-banden på sporet', 'En kongelig affære', 'Der var engang en dreng, som elskede film',
+      'Kundskabens træ', 'Rejsen til Saturn', 'Italiensk for begyndere', 'Adams æbler',
+      'Drengene fra Sankt Petri', 'Hævnen', 'Mifunes sidste sang', 'Dogville', 'Melancholia',
+      'Dancer in the Dark', 'Brødre',
+    ];
+    const felterTil = (n) => TITLER.slice(0, n).map((tekst, i) => ({ id: 'tt' + String(1000000 + i), tekst, plakat: null }));
+
+    const lyd = new Lyd();
+    const hjul = new Hjul(document.getElementById('hjul'), { lyd });
+    const status = document.getElementById('status');
+    const spinKnap = document.getElementById('spin-knap');
+    const lydKnap = document.getElementById('lyd-knap');
+    const antalValg = document.getElementById('antal-valg');
+
+    function saetAntal(n) {
+      hjul.saetFelter(felterTil(n));
+      status.textContent = n + ' felter';
+      return hjul.felter.length;
+    }
+
+    function visLyd() {
+      lydKnap.textContent = lyd.lydloes ? 'Lyd: fra' : 'Lyd: til';
+      lydKnap.setAttribute('aria-pressed', String(!lyd.lydloes));
+    }
+
+    async function drej() {
+      lyd.aktiver();
+      if (hjul.spinner || hjul.felter.length === 0) return;
+      const vinder = hjul.felter[Math.floor(Math.random() * hjul.felter.length)];
+      spinKnap.disabled = true;
+      status.textContent = 'Hjulet drejer ...';
+      lyd.spinStart();
+      try {
+        await hjul.spin(vinder.id);
+        lyd.fanfare();
+        konfetti();
+        glimt(document.getElementById('hjul-scene'));
+        status.textContent = 'Vinder: ' + vinder.tekst;
+      } catch (e) {
+        status.textContent = e.message;
+      } finally {
+        spinKnap.disabled = false;
+      }
+    }
+
+    spinKnap.addEventListener('click', drej);
+    lydKnap.addEventListener('click', () => { lyd.aktiver(); lyd.lydloes = !lyd.lydloes; visLyd(); lyd.klik(); });
+    document.getElementById('konfetti-knap').addEventListener('click', () => { lyd.aktiver(); lyd.klik(); konfetti(); });
+    document.getElementById('glimt-knap').addEventListener('click', () => { lyd.aktiver(); lyd.klik(); glimt(document.getElementById('hjul-scene')); });
+    antalValg.addEventListener('change', () => { lyd.aktiver(); lyd.klik(); saetAntal(Number(antalValg.value)); });
+
+    visLyd();
+    saetAntal(16);
+    window.demo = { hjul, lyd, konfetti, glimt, saetAntal, klar: true };
+  </script>
+</body>
+</html>
